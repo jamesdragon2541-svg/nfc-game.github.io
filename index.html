@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>NFC Card Battle</title>
+  <style>
+    body { font-family: Arial; text-align: center; background: #111; color: #fff; }
+    .hp { font-size: 20px; margin: 10px; }
+    .log { margin-top: 20px; height: 150px; overflow: auto; border: 1px solid #444; padding: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>⚔️ NFC Card Battle</h1>
+
+<div class="hp">🧑 Player HP: <span id="playerHP">100</span></div>
+<div class="hp">🤖 Enemy HP: <span id="enemyHP">100</span></div>
+
+<p id="status">แตะการ์ด NFC เพื่อเล่น</p>
+
+<div class="log" id="log"></div>
+
+<script>
+let playerHP = 100;
+let enemyHP = 100;
+let turn = "player";
+
+const log = document.getElementById("log");
+
+function updateUI() {
+  document.getElementById("playerHP").innerText = playerHP;
+  document.getElementById("enemyHP").innerText = enemyHP;
+}
+
+function addLog(text) {
+  log.innerHTML += text + "<br>";
+  log.scrollTop = log.scrollHeight;
+}
+
+function enemyTurn() {
+  if (enemyHP <= 0) return;
+
+  let dmg = Math.floor(Math.random() * 15) + 5;
+  playerHP -= dmg;
+  addLog("🤖 Enemy โจมตี " + dmg);
+
+  if (playerHP <= 0) {
+    addLog("💀 คุณแพ้!");
+    document.getElementById("status").innerText = "เกมจบ";
+  }
+
+  updateUI();
+}
+
+function handleCard(text) {
+  if (turn !== "player") return;
+
+  if (text === "attack") {
+    let dmg = Math.floor(Math.random() * 20) + 10;
+    enemyHP -= dmg;
+    addLog("⚔️ โจมตี " + dmg);
+  } 
+  else if (text === "heal") {
+    let heal = 15;
+    playerHP += heal;
+    addLog("💚 ฟื้น " + heal);
+  } 
+  else if (text === "fire") {
+    let dmg = 30;
+    enemyHP -= dmg;
+    addLog("🔥 Fire Blast " + dmg);
+  } 
+  else {
+    addLog("❓ การ์ดไม่รู้จัก");
+  }
+
+  if (enemyHP <= 0) {
+    addLog("🏆 คุณชนะ!");
+    document.getElementById("status").innerText = "เกมจบ";
+    updateUI();
+    return;
+  }
+
+  turn = "enemy";
+  updateUI();
+
+  setTimeout(() => {
+    enemyTurn();
+    turn = "player";
+  }, 1000);
+}
+
+async function startNFC() {
+  try {
+    const ndef = new NDEFReader();
+    await ndef.scan();
+
+    document.getElementById("status").innerText = "📡 พร้อมแตะ NFC";
+
+    ndef.onreading = event => {
+      const decoder = new TextDecoder();
+      for (const record of event.message.records) {
+        const text = decoder.decode(record.data);
+        handleCard(text);
+      }
+    };
+  } catch (err) {
+    document.getElementById("status").innerText = "❌ NFC ใช้ไม่ได้";
+  }
+}
+
+startNFC();
+updateUI();
+</script>
+
+</body>
+</html>
