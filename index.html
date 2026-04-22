@@ -1,33 +1,73 @@
-<!DOCTYPE html><html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>NFC Game</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFC RPG Game</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .character { border: 1px solid #ccc; padding: 10px; margin: 10px; }
+        .inventory { margin-top: 20px; }
+    </style>
 </head>
-<body style="background:black;color:white;text-align:center;">
-<h1>⚔️ NFC Game</h1>
-<p id="status">แตะการ์ด NFC</p><script>
-async function startNFC() {
-  try {
-    const ndef = new NDEFReader();
-    await ndef.scan();
+<body>
+    <h1>NFC RPG Game</h1>
+    <div class="character">
+        <h2>Character Stats</h2>
+        <p>Name: <span id="character-name">Hero</span></p>
+        <p>Health: <span id="character-health">100</span></p>
+        <p>Attack: <span id="character-attack">15</span></p>
+        <p>Defense: <span id="character-defense">10</span></p>
+    </div>
+    <button onclick="startCombat()">Start Combat</button>
+    <div id="combat-log"></div>
+    <div class="inventory">
+        <h2>Inventory</h2>
+        <ul id="inventory-list"></ul>
+        <button onclick="addItem('Health Potion')">Add Health Potion</button>
+    </div>
+    <script>
+        let character = {
+            name: "Hero",
+            health: 100,
+            attack: 15,
+            defense: 10,
+            inventory: []
+        };
 
-    document.getElementById("status").innerText = "📡 พร้อม";
+        function startCombat() {
+            let enemyHealth = 50;
+            let combatLog = document.getElementById('combat-log');
+            combatLog.innerHTML = '';
+            while (character.health > 0 && enemyHealth > 0) {
+                // Character Attack
+                enemyHealth -= character.attack;
+                combatLog.innerHTML += `<p>${character.name} attacks enemy for ${character.attack} damage!</p>`;
+                if (enemyHealth <= 0) {
+                    combatLog.innerHTML += `<p>Enemy defeated!</p>`;
+                    break;
+                }
 
-    ndef.onreading = event => {
-      const text = new TextDecoder().decode(event.message.records[0].data);
+                // Enemy Attack
+                character.health -= 10; // Simplified for demo
+                combatLog.innerHTML += `<p>Enemy attacks ${character.name} for 10 damage!</p>`;
+                if (character.health <= 0) {
+                    combatLog.innerHTML += `<p>${character.name} has been defeated!</p>`;
+                }
+            }
+        }
 
-      if(text==="attack"){
-        document.getElementById("status").innerText="⚔️ โจมตี!";
-      } else if(text==="heal"){
-        document.getElementById("status").innerText="💚 ฮีล!";
-      } else {
-        document.getElementById("status").innerText="❓ ไม่รู้จัก";
-      }
-    };
-  } catch {
-    document.getElementById("status").innerText="❌ NFC ใช้ไม่ได้";
-  }
-}
-startNFC();
-</script></body>
+        function addItem(item) {
+            character.inventory.push(item);
+            let inventoryList = document.getElementById('inventory-list');
+            inventoryList.innerHTML += `<li>${item}</li>`;
+        }
+
+        // NFC Card Interaction (Placeholder)
+        function onNfcCardRead(cardData) {
+            // Process NFC card data and update character
+            console.log('NFC Card Read:', cardData);
+        }
+    </script>
+</body>
 </html>
