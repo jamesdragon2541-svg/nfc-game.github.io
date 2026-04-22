@@ -1,0 +1,33 @@
+<!DOCTYPE html><html>
+<head>
+  <meta charset="UTF-8">
+  <title>NFC Game</title>
+</head>
+<body style="background:black;color:white;text-align:center;">
+<h1>⚔️ NFC Game</h1>
+<p id="status">แตะการ์ด NFC</p><script>
+async function startNFC() {
+  try {
+    const ndef = new NDEFReader();
+    await ndef.scan();
+
+    document.getElementById("status").innerText = "📡 พร้อม";
+
+    ndef.onreading = event => {
+      const text = new TextDecoder().decode(event.message.records[0].data);
+
+      if(text==="attack"){
+        document.getElementById("status").innerText="⚔️ โจมตี!";
+      } else if(text==="heal"){
+        document.getElementById("status").innerText="💚 ฮีล!";
+      } else {
+        document.getElementById("status").innerText="❓ ไม่รู้จัก";
+      }
+    };
+  } catch {
+    document.getElementById("status").innerText="❌ NFC ใช้ไม่ได้";
+  }
+}
+startNFC();
+</script></body>
+</html>
